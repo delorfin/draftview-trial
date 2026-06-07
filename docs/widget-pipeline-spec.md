@@ -10,7 +10,7 @@ an event-driven flow.
 
 ## Goals
 
-1. Reduce intake latency from ~15 min (polling) to under 10 seconds
+1. Reduce intake latency from ~15 min (polling) to under 20 seconds
 2. Support **multi-vendor** intake without per-vendor configuration
 3. Keep processing costs flat while volume grows ~3× this year
 
