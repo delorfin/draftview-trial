@@ -10,7 +10,7 @@ an event-driven flow.
 
 ## Goals
 
-1. Reduce intake latency from ~15 min (polling) to under 30 seconds
+1. Reduce intake latency from ~15 min (polling) to under 20 seconds
 2. Support **multi-vendor** intake without per-vendor configuration
 3. Keep processing costs flat while volume grows ~3× this year
 
@@ -29,6 +29,7 @@ flowchart LR
     N -->|invalid| X[Quarantine]
     Q --> W1[Worker Pool]
     X --> R[Review UI]
+    R -->|resolved| Q
 ```
 
 The normalizer applies these rules in order:
@@ -46,7 +47,7 @@ The normalizer applies these rules in order:
 | Queue        | Current depth | Target p95 wait | Worker count |
 | :----------- | ------------: | :-------------- | :----------- |
 | `intake`     |         ~2400 | 30 s            | 4            |
-| `processing` |          ~800 | 5 min           | 12           |
+| `processing` |          ~800 | 2 min           | 20           |
 | `quarantine` |          ~150 | manual          | —            |
 
 ## Rollout plan
@@ -58,10 +59,11 @@ const intakeMode = flags.eventIntake.enabledFor(vendor.id) ? "event" : "poll"
 
 1. Week 1 — shadow mode: events flow but polling stays authoritative
 2. Week 2 — cut over two low-volume vendors
-3. Week 3 — full cutover, polling code deleted
+3. Week 3 — cut over remaining vendors
+4. Week 4 — delete polling code and its config
 
-> **Open question:** do we keep the polling path as a fallback for 30 days, or delete immediately?
-> Deletion is cleaner; fallback is safer. Leaning *delete* — the shadow week should surface issues.
+**Decision:** polling path is deleted at cutover, no fallback period. The shadow week is the
+safety net; keeping dead code "just in case" violates our deletion-first principle.
 
 ## Risks
 
